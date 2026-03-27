@@ -1,0 +1,171 @@
+@model List<ClinicManagementSystem.Services.BackupFileInfo>
+@{
+    ViewData["Title"] = "Резервное копирование";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success alert-dismissible fade show">@ok <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@err <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="row">
+    @* ── Создать резервную копию ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fa-solid fa-floppy-disk text-success me-2"></i>Создать резервную копию</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Выполняет <code>pg_dump</code> и сохраняет файл <code>.sql</code> в папку <code>Backups/</code>.
+                </p>
+                <form asp-controller="AdminBackup" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-success w-100" type="submit">
+                        <i class="fa-solid fa-database me-2"></i>Создать сейчас
+                    </button>
+                </form>
+                <hr />
+                <div class="text-muted small">
+                    <i class="fa-solid fa-clock me-1"></i>
+                    Плановое копирование: каждые
+                    <strong>@(ViewData["BackupInterval"] ?? "24")</strong> ч.
+                    (настраивается в <code>appsettings.json → Backup:IntervalHours</code>)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ── Восстановить ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="fa-solid fa-rotate-left me-2"></i>Восстановить БД</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning py-2 small mb-3">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    <strong>Внимание!</strong> Восстановление перезапишет текущие данные.
+                </div>
+                @if (Model.Count == 0)
+                {
+                    <p class="text-muted small">Резервных копий нет.</p>
+                }
+                else
+                {
+                    <form asp-controller="AdminBackup" asp-action="Restore" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Выберите копию</label>
+                            <select name="fileName" class="form-select form-select-sm">
+                                @foreach (var f in Model)
+                                {
+                                    <option value="@f.FileName">@f.FileName (@f.SizeKb KB — @f.CreatedAt.ToString("dd.MM.yyyy HH:mm"))</option>
+                                }
+                            </select>
+                        </div>
+                        <button class="btn btn-warning w-100" type="submit"
+                                onclick="return confirm('Восстановить БД из выбранного файла? Текущие данные будут перезаписаны.')">
+                            <i class="fa-solid fa-rotate-left me-2"></i>Восстановить
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ── Информация ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fa-solid fa-circle-info text-info me-2"></i>Информация</h6>
+            </div>
+            <div class="card-body small text-muted">
+                <ul class="ps-3">
+                    <li>Копии хранятся в папке <code>Backups/</code> на сервере.</li>
+                    <li>Формат: <code>plain SQL</code> (PostgreSQL).</li>
+                    <li>Плановое копирование запускается автоматически при старте приложения.</li>
+                    <li>Для восстановления требуется <code>psql</code> в PATH.</li>
+                </ul>
+                <div class="mt-2">
+                    <span class="badge bg-secondary">Всего копий: @Model.Count</span>
+                    @if (Model.Count > 0)
+                    {
+                        <span class="badge bg-info ms-1">
+                            Общий размер: @(Model.Sum(f => f.SizeKb)) KB
+                        </span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ── Список файлов резервных копий ── *@
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h6 class="mb-0"><i class="fa-solid fa-list text-primary me-2"></i>Список резервных копий</h6>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">
+                <i class="fa-solid fa-box-open fa-2x mb-2 d-block"></i>
+                Резервных копий пока нет
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover table-sm mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Файл</th>
+                        <th>Размер</th>
+                        <th>Дата создания</th>
+                        <th style="width:200px">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td><i class="fa-solid fa-file-code text-muted me-1"></i>@f.FileName</td>
+                            <td>@f.SizeKb KB</td>
+                            <td>@f.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                            <td>
+                                <a asp-controller="AdminBackup" asp-action="Download"
+                                   asp-route-fileName="@f.FileName"
+                                   class="btn btn-xs btn-outline-secondary me-1" title="Скачать">
+                                    <i class="fa-solid fa-download"></i>
+                                </a>
+
+                                <form asp-controller="AdminBackup" asp-action="Restore" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="fileName" value="@f.FileName" />
+                                    <button class="btn btn-xs btn-outline-warning me-1" title="Восстановить"
+                                            onclick="return confirm('Восстановить из @f.FileName?')">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </form>
+
+                                <form asp-controller="AdminBackup" asp-action="Delete" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="fileName" value="@f.FileName" />
+                                    <button class="btn btn-xs btn-outline-danger" title="Удалить"
+                                            onclick="return confirm('Удалить @f.FileName?')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

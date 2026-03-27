@@ -1,0 +1,85 @@
+@model List<ClinicManagementSystem.Models.Entities.Patient>
+@{
+    ViewData["Title"] = "Отчёт по пациентам";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var doctors = ViewBag.Doctors as Dictionary<int, string> ?? new();
+}
+
+<div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+    <a asp-controller="AdminReports" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i>К отчётам
+    </a>
+    <a asp-controller="AdminReports" asp-action="PatientsExcel"
+       asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-activeOnly="@ViewBag.ActiveOnly"
+       class="btn btn-outline-success btn-sm">
+        <i class="fa-solid fa-file-excel me-1"></i>Скачать Excel
+    </a>
+    <a asp-controller="AdminReports" asp-action="PatientsWord"
+       asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To" asp-route-activeOnly="@ViewBag.ActiveOnly"
+       class="btn btn-outline-primary btn-sm">
+        <i class="fa-solid fa-file-word me-1"></i>Скачать Word
+    </a>
+    <button class="btn btn-outline-info btn-sm" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i>Печать
+    </button>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="fa-solid fa-users text-success me-2"></i>Список пациентов</h6>
+        <div>
+            <span class="badge bg-secondary me-1">Всего: @Model.Count</span>
+            <small class="text-muted">Сформирован: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</small>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="tblPatients" class="table table-hover table-sm mb-0" style="font-size:0.83rem">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th><th>Фамилия</th><th>Имя</th><th>Дата рождения</th>
+                        <th>Диагноз</th><th>Врач</th><th>Поступление</th><th>Выписка</th><th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var docName = p.DoctorId.HasValue && doctors.TryGetValue(p.DoctorId.Value, out var dn) ? dn : "—";
+                        <tr>
+                            <td>@p.Id</td>
+                            <td>@p.LastName</td>
+                            <td>@p.FirstName</td>
+                            <td>@p.DateOfBirth.ToString("dd.MM.yyyy")</td>
+                            <td>@(p.Disease ?? "—")</td>
+                            <td>@docName</td>
+                            <td>@p.AdmissionDate.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td>@(p.DischargeDate.HasValue ? p.DischargeDate.Value.ToLocalTime().ToString("dd.MM.yyyy") : "—")</td>
+                            <td>
+                                @if (p.DischargeDate == null)
+                                {
+                                    <span class="badge bg-success">Активен</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Выписан</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $('#tblPatients').DataTable({ pageLength: 25, language: { url: 'https://cdn.datatables.net/plug-ins/2.0.8/i18n/ru.json' } });
+</script>
+}
+<style>
+    @@media print {
+        .main-header, .main-sidebar, .content-header, .mb-3 { display: none !important; }
+        .content-wrapper { margin-left: 0 !important; }
+    }
+</style>

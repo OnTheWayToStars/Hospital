@@ -1,0 +1,188 @@
+@using ClinicManagementSystem.Models.Entities
+@{
+    ViewData["Title"] = "Мои пациенты";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var patients = (List<Patient>)ViewBag.Patients;
+    var entries = (List<TreatmentEntry>)ViewBag.TreatmentEntries;
+    var patientNames = (Dictionary<int, string>)ViewBag.PatientNames;
+    var doctorId = (int?)ViewBag.DoctorId;
+}
+
+<div class="container-fluid mt-3">
+
+    @if (TempData["Toast"] is string toast)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @toast
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ─── Мои пациенты ─── *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fa-solid fa-bed-pulse text-success me-2"></i>Мои пациенты
+            </h5>
+            <span class="badge bg-success rounded-pill">@patients.Count(p => p.DischargeDate == null) на лечении</span>
+        </div>
+        <div class="card-body p-0">
+            @if (!patients.Any())
+            {
+                <div class="p-4 text-muted text-center">
+                    <i class="fa-solid fa-circle-info me-1"></i> Пациенты ещё не назначены.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0" id="myPatientsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Фамилия</th>
+                                <th>Имя</th>
+                                <th>Болезнь / диагноз</th>
+                                <th>Дата поступления</th>
+                                <th>Дата выписки</th>
+                                <th class="text-center">Статус</th>
+                                <th style="width:80px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in patients)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p.LastName</td>
+                                    <td>@p.FirstName</td>
+                                    <td>@(p.Disease ?? "—")</td>
+                                    <td class="small">@p.AdmissionDate.ToString("dd.MM.yyyy")</td>
+                                    <td class="small">@(p.DischargeDate.HasValue ? p.DischargeDate.Value.ToString("dd.MM.yyyy") : "—")</td>
+                                    <td class="text-center">
+                                        @if (p.DischargeDate == null)
+                                        {
+                                            <span class="badge bg-success">На лечении</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Выписан</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (p.DischargeDate == null)
+                                        {
+                                            <form asp-action="DischargePatient" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="patientId" value="@p.Id" />
+                                                <button class="btn btn-outline-warning btn-sm"
+                                                        onclick="return confirm('Выписать пациента @p.LastName @p.FirstName?')"
+                                                        title="Выписать">
+                                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* ─── Журнал лечений ─── *@
+    <div class="row">
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fa-solid fa-notes-medical text-primary me-2"></i>Добавить запись в журнал
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (!patients.Any(p => p.DischargeDate == null))
+                    {
+                        <p class="text-muted">Нет активных пациентов для записи.</p>
+                    }
+                    else
+                    {
+                        <form asp-action="AddTreatmentEntry" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Пациент</label>
+                                <select name="patientId" class="form-select" required>
+                                    <option value="">— выберите пациента —</option>
+                                    @foreach (var p in patients.Where(p => p.DischargeDate == null))
+                                    {
+                                        <option value="@p.Id">@p.LastName @p.FirstName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Назначения / заметки</label>
+                                <textarea name="notes" class="form-control" rows="4"
+                                          placeholder="Назначено лечение: ..." required></textarea>
+                            </div>
+                            <button class="btn btn-primary w-100" type="submit">
+                                <i class="fa-solid fa-plus me-1"></i> Добавить запись
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fa-solid fa-clipboard-list text-info me-2"></i>Последние записи журнала
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (!entries.Any())
+                    {
+                        <div class="p-4 text-muted text-center">Записей нет.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Дата</th>
+                                        <th>Пациент</th>
+                                        <th>Назначения</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var e in entries)
+                                    {
+                                        var pName = patientNames.TryGetValue(e.PatientId, out var pn) ? pn : $"#{e.PatientId}";
+                                        <tr>
+                                            <td class="small text-nowrap">@e.Date.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td class="fw-semibold small">@pName</td>
+                                            <td class="small">@e.Notes</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.0.8/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.0.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.0.8/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        @if (patients.Any())
+        {
+            <text>new DataTable('#myPatientsTable', { pageLength: 10, order: [[3, 'desc']] });</text>
+        }
+    </script>
+}

@@ -1,0 +1,140 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ClinicManagementSystem.Models.Identity.ApplicationUser> SignInManager
+@inject UserManager<ClinicManagementSystem.Models.Identity.ApplicationUser> UserManager
+@{
+    Layout = null;
+    var title = (string?)ViewData["Title"] ?? "Clinic Management System";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/%40fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.0.8/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.css" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="hold-transition sidebar-mini layout-fixed" data-bs-theme="light">
+    <div class="wrapper">
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <a asp-controller="Home" asp-action="Index" class="nav-link">Главная</a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <button id="themeToggle" class="btn btn-sm btn-outline-secondary me-2" type="button">
+                        <i class="fa-solid fa-circle-half-stroke"></i> Тема
+                    </button>
+                </li>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-outline-danger" type="submit">
+                                <i class="fa-solid fa-right-from-bracket"></i> Выйти
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <aside class="main-sidebar sidebar-dark-primary elevation-4">
+            <a asp-controller="Home" asp-action="Index" class="brand-link">
+                <span class="brand-text fw-light ms-2">Clinic CMS</span>
+            </a>
+            <div class="sidebar">
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                        <li class="nav-item">
+                            <a asp-controller="Admin" asp-action="Dashboard" class="nav-link">
+                                <i class="nav-icon fa-solid fa-gauge-high"></i>
+                                <p>Dashboard</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminPatients" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-users"></i>
+                                <p>Patients</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminDoctors" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-user-doctor"></i>
+                                <p>Doctors</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminAudit" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-scroll"></i>
+                                <p>Журнал</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminQueries" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-magnifying-glass-chart"></i>
+                                <p>Запросы</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminReports" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-chart-bar"></i>
+                                <p>Отчёты</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="AdminBackup" asp-action="Index" class="nav-link">
+                                <i class="nav-icon fa-solid fa-database"></i>
+                                <p>Резервные копии</p>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="content-wrapper">
+            <div class="content-header">
+                <div class="container-fluid">
+                    <h1 class="m-0">@title</h1>
+                </div>
+            </div>
+
+            <section class="content">
+                <div class="container-fluid pb-3">
+                    @RenderBody()
+                </div>
+            </section>
+        </div>
+
+        <footer class="main-footer">
+            <strong>Clinic Management System</strong> — курсовая работа.
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.0.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.0.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastr@2.1.4/build/toastr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+

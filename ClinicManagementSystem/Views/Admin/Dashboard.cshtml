@@ -1,0 +1,131 @@
+@model ClinicManagementSystem.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* ─── Счётчики ─── *@
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="info-box shadow-sm">
+            <span class="info-box-icon bg-primary elevation-1">
+                <i class="fa-solid fa-user-doctor"></i>
+            </span>
+            <div class="info-box-content">
+                <span class="info-box-text">Зарегистрировано врачей</span>
+                <span class="info-box-number fw-bold">@Model.DoctorsTotal</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="info-box shadow-sm">
+            <span class="info-box-icon bg-success elevation-1">
+                <i class="fa-solid fa-bed-pulse"></i>
+            </span>
+            <div class="info-box-content">
+                <span class="info-box-text">Пациентов на лечении</span>
+                <span class="info-box-number fw-bold">@Model.ActivePatientsTotal</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ─── Форма добавления пациента ─── *@
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex align-items-center">
+                <i class="fa-solid fa-user-plus text-success me-2"></i>
+                <h5 class="card-title mb-0">Поступление нового пациента</h5>
+            </div>
+            <div class="card-body">
+                @if (TempData["Error"] is string err)
+                {
+                    <div class="alert alert-danger py-2">@err</div>
+                }
+
+                <form asp-controller="Admin" asp-action="AdmitPatient" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Имя <span class="text-danger">*</span></label>
+                            <input name="FirstName" class="form-control" placeholder="Иван" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Фамилия <span class="text-danger">*</span></label>
+                            <input name="LastName" class="form-control" placeholder="Иванов" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Дата рождения <span class="text-danger">*</span></label>
+                            <input name="DateOfBirth" type="date" class="form-control"
+                                   value="@DateTime.Today.AddYears(-30).ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Телефон</label>
+                            <input name="Phone" class="form-control" placeholder="+7 (___) ___-__-__" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Дата поступления <span class="text-danger">*</span></label>
+                            <input name="AdmissionDate" type="datetime-local" class="form-control"
+                                   value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Диагноз / болезнь</label>
+                            <input name="Disease" class="form-control" placeholder="Например: ИБС, стенокардия напряжения" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Лечащий врач</label>
+                            <select name="DoctorId" class="form-select">
+                                <option value="">— не назначен —</option>
+                                @foreach (var d in Model.Doctors)
+                                {
+                                    <option value="@d.Id">@d.LastName @d.FirstName @(d.Specialty != null ? $"({d.Specialty})" : "")</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button class="btn btn-success px-4" type="submit">
+                            <i class="fa-solid fa-check me-1"></i> Добавить пациента
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0"><i class="fa-solid fa-circle-info text-info me-2"></i>Быстрая навигация</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a asp-controller="AdminPatients" asp-action="Index" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-users text-success"></i>
+                        <span>Все пациенты</span>
+                        <span class="ms-auto badge bg-success rounded-pill">@Model.ActivePatientsTotal</span>
+                    </a>
+                    <a asp-controller="AdminDoctors" asp-action="Index" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-user-doctor text-primary"></i>
+                        <span>Все врачи</span>
+                        <span class="ms-auto badge bg-primary rounded-pill">@Model.DoctorsTotal</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        @if (TempData["Toast"] is string toast)
+        {
+            <text>toastr.success(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(toast)));</text>
+        }
+    </script>
+}

@@ -1,0 +1,30 @@
+@model ClinicManagementSystem.Models.Entities.Patient
+@{
+    ViewData["Title"] = "Удалить пациента";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card border-danger">
+    <div class="card-body">
+        <div class="alert alert-danger">
+            <strong>Подтвердите удаление.</strong> Действие нельзя отменить.
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-3">Пациент</dt>
+            <dd class="col-sm-9">@Model.LastName @Model.FirstName</dd>
+            <dt class="col-sm-3">Дата рождения</dt>
+            <dd class="col-sm-9">@Model.DateOfBirth.ToString("yyyy-MM-dd")</dd>
+        </dl>
+
+        <form asp-action="DeleteConfirmed" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="d-flex gap-2">
+                <button class="btn btn-danger" type="submit">Удалить</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+

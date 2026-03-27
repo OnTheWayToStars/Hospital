@@ -1,0 +1,135 @@
+@{
+    ViewData["Title"] = "Отчёты";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    @* ── Отчёт 1: Пациенты ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fa-solid fa-users text-success me-2"></i>Отчёт по пациентам</h6>
+            </div>
+            <div class="card-body">
+                <form asp-controller="AdminReports" asp-action="Patients" method="get" id="formPatients">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Дата поступления с</label>
+                        <input type="date" name="from" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">по</label>
+                        <input type="date" name="to" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="activeOnly" value="true" class="form-check-input" id="aoCheck" />
+                        <label class="form-check-label small" for="aoCheck">Только активные</label>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-success">
+                            <i class="fa-solid fa-eye me-1"></i>Просмотр
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="submitTo('formPatients','AdminReports','PatientsExcel')">
+                            <i class="fa-solid fa-file-excel me-1"></i>Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="submitTo('formPatients','AdminReports','PatientsWord')">
+                            <i class="fa-solid fa-file-word me-1"></i>Word
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ── Отчёт 2: Финансовый ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fa-solid fa-money-bill-wave text-warning me-2"></i>Финансовый отчёт</h6>
+            </div>
+            <div class="card-body">
+                <form asp-controller="AdminReports" asp-action="Billing" method="get" id="formBilling">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Дата счёта с</label>
+                        <input type="date" name="from" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">по</label>
+                        <input type="date" name="to" class="form-control form-control-sm" />
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-warning">
+                            <i class="fa-solid fa-eye me-1"></i>Просмотр
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="submitTo('formBilling','AdminReports','BillingExcel')">
+                            <i class="fa-solid fa-file-excel me-1"></i>Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="submitTo('formBilling','AdminReports','BillingWord')">
+                            <i class="fa-solid fa-file-word me-1"></i>Word
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ── Отчёт 3: Назначения ── *@
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Отчёт по назначениям</h6>
+            </div>
+            <div class="card-body">
+                <form asp-controller="AdminReports" asp-action="Appointments" method="get" id="formAppts">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Дата с</label>
+                        <input type="date" name="from" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">по</label>
+                        <input type="date" name="to" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Статус</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">— Все —</option>
+                            <option value="scheduled">scheduled</option>
+                            <option value="confirmed">confirmed</option>
+                            <option value="completed">completed</option>
+                            <option value="cancelled">cancelled</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-eye me-1"></i>Просмотр
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success"
+                                onclick="submitTo('formAppts','AdminReports','AppointmentsExcel')">
+                            <i class="fa-solid fa-file-excel me-1"></i>Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="submitTo('formAppts','AdminReports','AppointmentsWord')">
+                            <i class="fa-solid fa-file-word me-1"></i>Word
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function submitTo(formId, controller, action) {
+    const form = document.getElementById(formId);
+    const url = '/' + controller + '/' + action;
+    const originalAction = form.action;
+    form.action = url;
+    form.submit();
+    form.action = originalAction;
+}
+</script>
+}

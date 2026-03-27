@@ -1,0 +1,117 @@
+@using ClinicManagementSystem.Models.Entities
+@model IEnumerable<Patient>
+@{
+    ViewData["Title"] = "Пациенты";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var q = (string?)ViewBag.Q;
+    var activeOnly = (bool?)ViewBag.ActiveOnly;
+    var doctorNames = (Dictionary<int, string>)ViewBag.DoctorNames;
+}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form class="row g-2 align-items-end" method="get">
+            <div class="col-md-5">
+                <label class="form-label">Поиск (имя / фамилия / болезнь)</label>
+                <input name="q" value="@q" class="form-control" placeholder="Иванов..." />
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mt-4">
+                    <input name="activeOnly" value="true" type="checkbox" class="form-check-input" id="activeOnly"
+                           @(activeOnly == true ? "checked" : "") />
+                    <label class="form-check-label" for="activeOnly">Только активные (на лечении)</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fa-solid fa-magnifying-glass"></i> Найти
+                </button>
+            </div>
+            <div class="col-md-2 d-grid">
+                <a class="btn btn-outline-secondary" href="@Url.Action("Index")">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fa-solid fa-users text-success me-2"></i>Список пациентов
+        </h5>
+        <span class="badge bg-secondary rounded-pill">@Model.Count()</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="patientsTable" class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Фамилия</th>
+                        <th>Имя</th>
+                        <th>Болезнь / диагноз</th>
+                        <th>Лечащий врач</th>
+                        <th>Дата поступления</th>
+                        <th>Дата выписки</th>
+                        <th>Статус</th>
+                        <th style="width:80px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var docName = p.DoctorId.HasValue && doctorNames.TryGetValue(p.DoctorId.Value, out var dn) ? dn : "—";
+                        <tr>
+                            <td class="text-muted small">@p.Id</td>
+                            <td class="fw-semibold">@p.LastName</td>
+                            <td>@p.FirstName</td>
+                            <td>@(p.Disease ?? "—")</td>
+                            <td>@docName</td>
+                            <td class="small">@p.AdmissionDate.ToString("dd.MM.yyyy")</td>
+                            <td class="small">
+                                @(p.DischargeDate.HasValue ? p.DischargeDate.Value.ToString("dd.MM.yyyy") : "—")
+                            </td>
+                            <td>
+                                @if (p.DischargeDate == null)
+                                {
+                                    <span class="badge bg-success">На лечении</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Выписан</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    @if (p.DischargeDate == null)
+                                    {
+                                        <form asp-action="Discharge" asp-route-id="@p.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-outline-warning btn-sm" type="submit"
+                                                    onclick="return confirm('Выписать пациента?')">
+                                                <i class="fa-solid fa-right-from-bracket"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@p.Id">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        new DataTable('#patientsTable', { pageLength: 25, order: [[5, 'desc']] });
+        @if (TempData["toast"] is string toast)
+        {
+            <text>toastr.success(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(toast)));</text>
+        }
+    </script>
+}

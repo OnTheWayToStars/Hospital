@@ -1,0 +1,185 @@
+@{
+    ViewData["Title"] = "Конструктор запросов";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fa-solid fa-magnifying-glass-chart text-primary me-2"></i>
+                    10 аналитических запросов к базе данных
+                </h5>
+                <small class="text-muted">Выберите запрос и задайте параметры</small>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+
+                    @* 1 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">1</span>
+                                <strong>Активные пациенты с лечащим врачом</strong>
+                                <div class="text-muted small">Все госпитализированные пациенты с информацией о враче и отделении.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="ActivePatientsWithDoctors"
+                               class="btn btn-sm btn-outline-primary ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 2 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">2</span>
+                                <strong>Врачи с количеством пациентов</strong>
+                                <div class="text-muted small">Активные и всего пациентов у каждого врача.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="DoctorsPatientCount"
+                               class="btn btn-sm btn-outline-primary ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 3 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">3</span>
+                                <strong>Сводка по счетам пациентов</strong>
+                                <div class="text-muted small">Итоговая сумма, оплаченная и долг по каждому пациенту.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="BillingSummary"
+                               class="btn btn-sm btn-outline-primary ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 4 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">4</span>
+                                <strong>Назначения по врачам и статусам</strong>
+                                <div class="text-muted small">Статистика визитов: scheduled / confirmed / completed / cancelled.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="AppointmentStats"
+                               class="btn btn-sm btn-outline-primary ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 5 — с параметром *@
+                    <div class="list-group-item">
+                        <form asp-controller="AdminQueries" asp-action="LabTests" method="get" class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">5</span>
+                                <strong>Лабораторные тесты за период</strong>
+                                <div class="text-muted small">Все выполненные тесты за указанное количество дней.</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-3">
+                                <label class="text-nowrap small mb-0">Дней назад:</label>
+                                <input type="number" name="days" value="30" min="1" max="3650" class="form-control form-control-sm" style="width:80px" />
+                                <button class="btn btn-sm btn-outline-warning text-nowrap">
+                                    <i class="fa-solid fa-play me-1"></i>Выполнить
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @* 6 — с параметром *@
+                    <div class="list-group-item">
+                        <form asp-controller="AdminQueries" asp-action="PatientsMultipleDiagnoses" method="get" class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">6</span>
+                                <strong>Пациенты с несколькими диагнозами</strong>
+                                <div class="text-muted small">Пациенты, у которых диагнозов не менее N.</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-3">
+                                <label class="text-nowrap small mb-0">Мин. диагнозов:</label>
+                                <input type="number" name="minDiagnoses" value="2" min="1" max="100" class="form-control form-control-sm" style="width:80px" />
+                                <button class="btn btn-sm btn-outline-warning text-nowrap">
+                                    <i class="fa-solid fa-play me-1"></i>Выполнить
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @* 7 — с параметром *@
+                    <div class="list-group-item">
+                        <form asp-controller="AdminQueries" asp-action="TopMedications" method="get" class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">7</span>
+                                <strong>Топ назначаемых медикаментов</strong>
+                                <div class="text-muted small">Самые часто выписываемые препараты.</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-3">
+                                <label class="text-nowrap small mb-0">Показать топ:</label>
+                                <input type="number" name="top" value="10" min="1" max="100" class="form-control form-control-sm" style="width:80px" />
+                                <button class="btn btn-sm btn-outline-warning text-nowrap">
+                                    <i class="fa-solid fa-play me-1"></i>Выполнить
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @* 8 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary me-2">8</span>
+                                <strong>Врачи по отделениям</strong>
+                                <div class="text-muted small">Полный список персонала с отделениями и специальностями.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="DoctorsByDepartment"
+                               class="btn btn-sm btn-outline-primary ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 9 *@
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-danger me-2">9</span>
+                                <strong>Неоплаченные счета (задолженности)</strong>
+                                <div class="text-muted small">Все неоплаченные счета с давностью в днях.</div>
+                            </div>
+                            <a asp-controller="AdminQueries" asp-action="UnpaidBillings"
+                               class="btn btn-sm btn-outline-danger ms-3 text-nowrap">
+                                <i class="fa-solid fa-play me-1"></i>Выполнить
+                            </a>
+                        </div>
+                    </div>
+
+                    @* 10 — с параметром *@
+                    <div class="list-group-item">
+                        <form asp-controller="AdminQueries" asp-action="AdmissionsPerMonth" method="get" class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <span class="badge bg-warning text-dark me-2">10</span>
+                                <strong>Поступления пациентов по месяцам</strong>
+                                <div class="text-muted small">Динамика поступлений и выписок за N последних месяцев.</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-3">
+                                <label class="text-nowrap small mb-0">Мес. назад:</label>
+                                <input type="number" name="months" value="12" min="1" max="60" class="form-control form-control-sm" style="width:80px" />
+                                <button class="btn btn-sm btn-outline-warning text-nowrap">
+                                    <i class="fa-solid fa-play me-1"></i>Выполнить
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
